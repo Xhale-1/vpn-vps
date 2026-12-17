@@ -2,6 +2,11 @@ name: Diagnose VPN
 on:
   workflow_dispatch:
     inputs:
+      client:
+        description: Xray version for the test client only
+        type: choice
+        options: [server, v26.10.31]
+        default: server
       phone_test:
         description: Count container TCP events for 60 seconds before automated tests
         type: boolean
@@ -27,7 +32,10 @@ jobs:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
         run: bash ssh.sh 'python3 -' < tcp_check.py
-      - run: bash download.sh
+      - name: Fetch test client
+        env:
+          CLIENT: ${{ inputs.client }}
+        run: bash download.sh "$CLIENT"
       - name: Check running container and test the saved URI from outside
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
