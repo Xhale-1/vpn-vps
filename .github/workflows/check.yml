@@ -1,9 +1,6 @@
 name: VPS check
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/check.yml', 'ssh.sh']
 
 permissions:
   contents: read
