@@ -17,6 +17,7 @@ def diagnose(cfg):
     with verify.client(cfg):
         for proxy, url in [
             ("socks5h", "https://api.ipify.org/"),
+            ("socks5h", "https://www.gstatic.com/generate_204"),
             ("socks5h", "https://www.google.com/generate_204"),
             ("socks5", "https://www.google.com/generate_204"),
             ("socks5h", "https://www.google.com/"),

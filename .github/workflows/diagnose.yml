@@ -1,6 +1,11 @@
 name: Diagnose VPN
 on:
   workflow_dispatch:
+    inputs:
+      phone_test:
+        description: Count container TCP events for 60 seconds before automated tests
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -9,11 +14,19 @@ jobs:
   diagnose:
     if: github.ref == 'refs/heads/main' && github.repository == 'Xhale-1/vpn-vps'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Phone test (60 seconds, only aggregate TCP counters)
+        if: inputs.phone_test
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: bash ssh.sh 'python3 -' < tcp_check.py
       - run: bash download.sh
       - name: Check running container and test the saved URI from outside
         env:
