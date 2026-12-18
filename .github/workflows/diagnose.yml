@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   diagnose:
-    if: github.ref == 'refs/heads/main' && github.repository == 'Xhale-1/vpn-vps'
+    if: github.ref == 'refs/heads/main' && github.repository == 'Xhale-1/vps1-vpn1-vlessreality'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -31,7 +31,7 @@ jobs:
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
-        run: bash ssh.sh 'python3 -' < tcp_check.py
+        run: bash ssh.sh 'python3 -' < traffic.py
       - name: Fetch test client
         env:
           CLIENT: ${{ inputs.client }}

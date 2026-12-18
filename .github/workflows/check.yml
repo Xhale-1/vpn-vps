@@ -7,7 +7,7 @@ permissions:
 
 jobs:
   check:
-    if: github.ref == 'refs/heads/main' && github.repository == 'Xhale-1/vpn-vps'
+    if: github.ref == 'refs/heads/main' && github.repository == 'Xhale-1/vps1-vpn1-vlessreality'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -26,16 +26,16 @@ jobs:
           test "$(uname -m)" = x86_64
           docker info >/dev/null 2>&1
           docker compose version
-          for tool in python3 curl tar; do command -v "$tool" >/dev/null || { echo "Missing $tool"; exit 1; }; done
+          for tool in python3 curl tar openssl; do command -v "$tool" >/dev/null || { echo "Missing $tool"; exit 1; }; done
           python3 --version
           python3 - <<'PY'
           import socket
-          for port in [443, 8443]:
+          for port in [443]:
               with socket.socket() as sock:
                   try:
                       sock.bind(("", port))
-                      print(port, "available")
+                      print("tcp", port, "available")
                   except OSError as exc:
-                      print(port, exc.strerror)
+                      print("tcp", port, exc.strerror)
           PY
           REMOTE

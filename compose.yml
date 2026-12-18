@@ -1,6 +1,8 @@
+name: vpn-vps
 services:
   xray:
     build: .
+    pull_policy: never
     restart: unless-stopped
     user: "65532:65532"
     read_only: true
@@ -8,7 +10,7 @@ services:
     security_opt:
       - no-new-privileges:true
     ports:
-      - "0.0.0.0:${XRAY_PORT:-443}:10443/tcp"
+      - "0.0.0.0:${VPN_PORT:-443}:10443/tcp"
     volumes:
       - ./server.json:/config.json:ro
     logging:

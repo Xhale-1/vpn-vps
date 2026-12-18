@@ -7,3 +7,7 @@
 *.uri
 __pycache__/
 xray
+*.new
+*.bak
+*.crt
+.env

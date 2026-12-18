@@ -47,7 +47,7 @@ def server(c):
         "outbounds": [{"protocol": "freedom",
                        "streamSettings": {"sockopt": {"domainStrategy": "ForceIPv4"}},
                        "settings": {
-            "firewall": [{"action": "block", "ip": PRIVATE}, {"action": "block", "port": "25"}],
+            "finalRules": [{"action": "block", "ip": PRIVATE}, {"action": "block", "port": "25"}],
         }}],
     }
 
@@ -56,13 +56,22 @@ def profile(c, ip, port):
     query = urlencode(dict(encryption="none", flow=FLOW, security="reality",
                            sni=SNI, fp="chrome", pbk=c["public"], sid=c["sid"],
                            type="tcp", headerType="none", spx="/"))
-    return f'vless://{c["user"]}@{ip}:{port}?{query}#VPN-VPS'
+    return f'vless://{c["user"]}@{ip}:{port}?{query}#VPN-REALITY'
 
 
 if __name__ == "__main__":
     os.umask(0o077)
     address = ipaddress.IPv4Address(sys.argv[1])
     keys = credentials(Path("state.json"))
-    Path("server.new").write_text(json.dumps(server(keys), indent=2))
+    port = int(sys.argv[2])
+    if not 1 <= port <= 65535:
+        sys.exit("Invalid VPN port")
+    # Validate before replacing the bind mount source for the next container.
+    config = json.dumps(server(keys), indent=2)
+    uri = profile(keys, address, port)
+    subprocess.run(["./xray", "run", "-test", "-c", "stdin:"], input=config,
+                   text=True, check=True, stdout=subprocess.DEVNULL)
+    Path("server.new").write_text(config)
+    Path("client.new").write_text(uri + "\n")
     Path("server.new").replace("server.json")
-    Path("client.uri").write_text(profile(keys, address, int(sys.argv[2])) + "\n")
+    Path("client.new").replace("client.uri")
